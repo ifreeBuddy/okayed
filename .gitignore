@@ -43,3 +43,4 @@ next-env.d.ts
 # ignores
 PROMPT.md
 DATA.md
+/designs
