@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeCheck, CheckCircle2, Download, Lock, StickyNote, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -76,9 +77,7 @@ export function ReviewHeader({
                   onClick={() => setNoteOpen((prev) => !prev)}
                   className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-subtle border border-outline hover:bg-outline/40 text-text-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                    sticky_note_2
-                  </span>
+                  <StickyNote className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Note</span>
                 </button>
                 {noteOpen && (
@@ -97,9 +96,7 @@ export function ReviewHeader({
                         aria-label="Close note"
                         className="text-text-secondary hover:text-text-primary cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                          close
-                        </span>
+                        <X className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                     <p className="font-body text-body-sm text-text-secondary whitespace-pre-wrap">
@@ -115,9 +112,7 @@ export function ReviewHeader({
                 title={`Approved by ${approverName}${approvedAt ? ` • ${formatShortDate(approvedAt)}` : ""}`}
                 className="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-approved-bg text-status-approved font-label text-label-sm"
               >
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  verified
-                </span>
+                <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{approverName}</span>
               </span>
             )}
@@ -127,9 +122,7 @@ export function ReviewHeader({
                 title="Download locked until approved"
                 className="inline-flex items-center gap-1 text-text-secondary font-label text-label-sm"
               >
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  lock
-                </span>
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             )}
 
@@ -139,9 +132,7 @@ export function ReviewHeader({
                 download={activeVersion.fileName}
                 className="inline-flex items-center gap-1 px-3 py-1 bg-surface border border-outline hover:bg-subtle rounded-full text-text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  download
-                </span>
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="font-label text-label-sm">Download</span>
               </a>
             )}
@@ -171,9 +162,7 @@ export function ReviewHeader({
             onClick={onApproveClick}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-status-approved text-on-primary hover:opacity-90 rounded-full font-label text-label-md transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active disabled:opacity-80 cursor-pointer disabled:cursor-default"
           >
-            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-              check_circle
-            </span>
+            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>
               {approving ? "Approving..." : isApproved ? "Approved" : "Approve"}
             </span>

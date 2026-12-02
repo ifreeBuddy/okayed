@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { deliverables, versions } from "@/db/schema";
 import { getCreatorSession } from "@/lib/auth";
+import { checkUploadEntitlement } from "@/lib/billing";
 import { createVersionSchema } from "@/lib/validators";
 
 export async function POST(
@@ -34,6 +35,18 @@ export async function POST(
   const { fileKey, fileName, fileType, fileSize } = parsed.data;
   if (!fileKey.startsWith(`deliverables/${session.user.id}/`)) {
     return NextResponse.json({ error: "Invalid file key scope" }, { status: 403 });
+  }
+
+  const entitlement = await checkUploadEntitlement({
+    creatorId: session.user.id,
+    fileSize,
+    requireDeliverableSlot: false,
+  });
+  if (!entitlement.ok) {
+    return NextResponse.json(
+      { error: entitlement.error, code: entitlement.code },
+      { status: entitlement.status }
+    );
   }
 
   const [deliverable] = await db

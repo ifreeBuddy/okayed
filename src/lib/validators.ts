@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+export const FREE_MAX_DELIVERABLES = 5;
+export const FREE_MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+export const MAX_FILE_SIZE_BYTES = FREE_MAX_FILE_SIZE_BYTES;
 
 export const ALLOWED_MIME_TYPES = [
   "image/png",
@@ -17,9 +19,7 @@ export const ALLOWED_MIME_TYPES = [
 export const presignRequestSchema = z.object({
   fileName: z.string().trim().min(1).max(255),
   fileType: z.enum(ALLOWED_MIME_TYPES),
-  fileSize: z.number().int().positive().max(MAX_FILE_SIZE_BYTES, {
-    message: "File size must be 20 MB or smaller",
-  }),
+  fileSize: z.number().int().positive(),
 });
 
 export const createDeliverableSchema = z.object({
@@ -30,7 +30,7 @@ export const createDeliverableSchema = z.object({
   fileKey: z.string().trim().min(1),
   fileName: z.string().trim().min(1).max(255),
   fileType: z.enum(ALLOWED_MIME_TYPES),
-  fileSize: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
+  fileSize: z.number().int().positive(),
 });
 
 export const updateDeliverableNoteSchema = z.object({
@@ -42,7 +42,13 @@ export const createVersionSchema = z.object({
   fileKey: z.string().trim().min(1),
   fileName: z.string().trim().min(1).max(255),
   fileType: z.enum(ALLOWED_MIME_TYPES),
-  fileSize: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
+  fileSize: z.number().int().positive(),
+});
+
+export const verifyPaymentSchema = z.object({
+  razorpay_order_id: z.string().trim().min(1),
+  razorpay_payment_id: z.string().trim().min(1),
+  razorpay_signature: z.string().trim().min(1),
 });
 
 export const createCommentSchema = z.object({

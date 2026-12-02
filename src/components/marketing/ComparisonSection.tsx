@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 
 type CompareMode = "both" | "before" | "after";
@@ -113,9 +114,7 @@ export function ComparisonSection() {
                       } ${dimmed ? "opacity-55" : ""}`}
                     >
                       <span className="w-5 h-5 rounded-full bg-status-changes-bg text-status-changes inline-flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                          close
-                        </span>
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
                       <div className="flex flex-col gap-0.5">
                         <span className="font-title text-title-sm text-text-primary">
@@ -172,9 +171,7 @@ export function ComparisonSection() {
                       } ${dimmed ? "opacity-55" : ""}`}
                     >
                       <span className="w-5 h-5 rounded-full bg-status-approved-bg text-status-approved inline-flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                          check
-                        </span>
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
                       <div className="flex flex-col gap-0.5">
                         <span className="font-title text-title-sm text-text-primary">

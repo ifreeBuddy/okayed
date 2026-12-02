@@ -1,21 +1,25 @@
 "use client";
 
+import { Eye, Lock, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StatusBadge, VersionBadge } from "@/components/ui/Badge";
 import { formatShortDate } from "@/lib/utils";
 import type { DeliverableSummary } from "@/types";
+import { Copy, NotebookPen } from "lucide-react";
 
 interface DeliverableRowProps {
   deliverable: DeliverableSummary;
   onUploadNewVersion: (deliverable: DeliverableSummary) => void;
   onEditNote: (deliverable: DeliverableSummary) => void;
+  onDelete: (deliverable: DeliverableSummary) => void;
 }
 
 export function DeliverableRow({
   deliverable,
   onUploadNewVersion,
   onEditNote,
+  onDelete,
 }: DeliverableRowProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -46,6 +50,8 @@ export function DeliverableRow({
     <article
       role="button"
       tabIndex={0}
+      onMouseEnter={() => router.prefetch(reviewPath)}
+      onFocus={() => router.prefetch(reviewPath)}
       onClick={() => router.push(reviewPath)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -66,9 +72,11 @@ export function DeliverableRow({
             title={deliverable.creatorNote}
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle text-text-secondary border border-outline font-label text-label-sm"
           >
-            <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-              {deliverable.noteVisibility === "shared" ? "visibility" : "lock"}
-            </span>
+            {deliverable.noteVisibility === "shared" ? (
+              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
             <span>
               {deliverable.noteVisibility === "shared" ? "Shared note" : "Private note"}
             </span>
@@ -89,9 +97,7 @@ export function DeliverableRow({
           onClick={() => onEditNote(deliverable)}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-outline hover:bg-subtle rounded-full text-text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-            sticky_note_2
-          </span>
+          <NotebookPen className="w-4 h-4" />
           <span className="font-label text-label-md">
             {deliverable.creatorNote ? "Note" : "+ Note"}
           </span>
@@ -101,6 +107,7 @@ export function DeliverableRow({
           onClick={handleCopyLink}
           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-surface border border-outline hover:bg-subtle rounded-full text-text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active cursor-pointer"
         >
+          <Copy className="w-4 h-4" />
           <span className="font-label text-label-md">
             {copied ? "Copied!" : "Copy Link"}
           </span>
@@ -113,6 +120,15 @@ export function DeliverableRow({
           <span className="font-mono text-mono-sm">
             + v{deliverable.currentVersion + 1}
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(deliverable)}
+          aria-label={`Delete ${deliverable.title}`}
+          title="Delete deliverable"
+          className="inline-flex items-center justify-center w-8 h-8 bg-surface border border-outline hover:border-status-changes/40 hover:bg-status-changes-bg text-text-secondary hover:text-status-changes rounded-full transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active cursor-pointer"
+        >
+          <Trash2 className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </article>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ChevronDown, CircleUser, LogOut, Plus, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -8,12 +8,16 @@ import { authClient } from "@/lib/auth-client";
 
 interface DashboardHeaderProps {
   creatorName: string;
+  isPro?: boolean;
   onNewDeliverable?: () => void;
+  onUpgradeClick?: () => void;
 }
 
 export function DashboardHeader({
   creatorName,
+  isPro = false,
   onNewDeliverable,
+  onUpgradeClick,
 }: DashboardHeaderProps) {
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -45,7 +49,7 @@ export function DashboardHeader({
   return (
     <header className="h-16 sticky top-0 z-30 bg-canvas/85 backdrop-blur-sm">
       <div className="max-w-[1040px] mx-auto h-full px-6 flex items-center justify-between gap-4">
-        <BrandLogo href="/dashboard" />
+        <BrandLogo href="/" />
 
         <nav
           aria-label="Primary navigation"
@@ -57,10 +61,8 @@ export function DashboardHeader({
               onClick={onNewDeliverable}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                add
-              </span>
-              <span>New Deliverable</span>
+              <Plus className="w-4 h-4" />
+              <span>New</span>
             </button>
           )}
 
@@ -73,13 +75,9 @@ export function DashboardHeader({
               aria-label="Account menu"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                account_circle
-              </span>
+              <CircleUser className="w-4 h-4" />
               <span className="hidden md:inline">Account</span>
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                expand_more
-              </span>
+              <ChevronDown className="w-4 h-4" />
             </button>
 
             {menuOpen && (
@@ -92,9 +90,23 @@ export function DashboardHeader({
                     {creatorName}
                   </p>
                   <p className="font-body text-body-sm text-text-secondary">
-                    Creator Account
+                    {isPro ? "Pro Plan • Unlimited" : "Free Plan • 5 max"}
                   </p>
                 </div>
+                {!isPro && onUpgradeClick && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onUpgradeClick();
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-md font-label text-label-sm text-text-primary hover:bg-subtle transition-colors duration-state-change flex items-center gap-2 cursor-pointer"
+                  >
+                    <Zap className="w-4 h-4" />
+                    <span>Upgrade to Pro</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   role="menuitem"
@@ -102,9 +114,7 @@ export function DashboardHeader({
                   disabled={signingOut}
                   className="w-full text-left px-3 py-2 rounded-md font-label text-label-sm text-status-changes hover:bg-status-changes-bg transition-colors duration-state-change flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    logout
-                  </span>
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
                   <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
                 </button>
               </div>

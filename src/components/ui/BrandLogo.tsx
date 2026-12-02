@@ -10,15 +10,24 @@ export function BrandLogo({ href = "/", iconOnly = false }: BrandLogoProps) {
     <Link
       href={href}
       aria-label="Okayed"
-      className="inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active rounded-full shrink-0"
+      className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active rounded-full shrink-0"
     >
-      <span className="w-6 h-6 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
-        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-          check
+      {iconOnly ? (
+        <span className="w-8 h-8 rounded-full overflow-hidden inline-flex items-center justify-center">
+          <img
+            src="/one.png"
+            alt="Okayed"
+            className="w-9 h-9 max-w-none shrink-0 object-contain block"
+          />
         </span>
-      </span>
-      {!iconOnly && (
-        <span className="font-title text-title-md text-text-primary">Okayed</span>
+      ) : (
+        <span className="h-9 w-[116px] overflow-hidden inline-flex items-center justify-center">
+          <img
+            src="/okayed.png"
+            alt="Okayed"
+            className="w-24 h-24 max-w-none shrink-0 object-contain block"
+          />
+        </span>
       )}
     </Link>
   );

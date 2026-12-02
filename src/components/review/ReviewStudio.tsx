@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { FeedbackSidebar } from "@/components/review/FeedbackSidebar";
 import { MediaCanvas } from "@/components/review/MediaCanvas";
 import { ReviewHeader } from "@/components/review/ReviewHeader";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import type { LiveCommentRow, LiveReviewDeliverableRow } from "@/lib/realtime";
+import { useLiveQuery } from "@/lib/realtime-client";
 import type { CommentRecord, ReviewPayload } from "@/types";
 
 const REVIEWER_NAME_KEY = "okayed_reviewer_name";
@@ -14,9 +16,17 @@ const REVIEWER_NAME_KEY = "okayed_reviewer_name";
 interface ReviewStudioProps {
   token: string;
   initialData: ReviewPayload;
+  initialRealtime: {
+    sealedDeliverable: unknown;
+    sealedComments: unknown;
+  } | null;
 }
 
-export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
+export function ReviewStudio({
+  token,
+  initialData,
+  initialRealtime,
+}: ReviewStudioProps) {
   const [deliverable, setDeliverable] = useState(initialData.deliverable);
   const [versions, setVersions] = useState(initialData.versions);
   const [comments, setComments] = useState<CommentRecord[]>(initialData.comments);
@@ -39,6 +49,109 @@ export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
 
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [approving, setApproving] = useState(false);
+
+  // Prepare initial rows matching Neon Realtime SQL projection
+  const initialLiveDeliverable = useMemo<LiveReviewDeliverableRow[]>(
+    () => [
+      {
+        id: initialData.deliverable.id,
+        status: initialData.deliverable.status,
+        creator_note: initialData.deliverable.creatorNote,
+        note_visibility: initialData.deliverable.creatorNote ? "shared" : "private",
+        approver_name: initialData.deliverable.approverName,
+        approved_at: initialData.deliverable.approvedAt,
+      },
+    ],
+    [initialData.deliverable]
+  );
+
+  const initialLiveComments = useMemo<LiveCommentRow[]>(
+    () =>
+      initialData.comments.map((c) => ({
+        id: c.id,
+        version_id: c.versionId,
+        author_name: c.authorName,
+        body: c.body,
+        x_pos: c.xPos,
+        y_pos: c.yPos,
+        video_timestamp: c.videoTimestamp,
+        created_at: c.createdAt,
+      })),
+    [initialData.comments]
+  );
+
+  const refreshQueries = useCallback(async () => {
+    const res = await fetch(`/api/realtime/review/${token}`, { method: "POST" });
+    if (!res.ok) return null;
+    return (await res.json()) as {
+      enabled: boolean;
+      sealedDeliverable?: unknown;
+      sealedComments?: unknown;
+    };
+  }, [token]);
+
+  const handleLiveDeliverable = useCallback(
+    (liveRows: LiveReviewDeliverableRow[]) => {
+      const live = liveRows[0];
+      if (!live) return;
+
+      setDeliverable((prev) => ({
+        ...prev,
+        status: live.status,
+        creatorNote: live.note_visibility === "shared" ? live.creator_note : null,
+        approverName: live.approver_name,
+        approvedAt: live.approved_at,
+      }));
+
+      // If approved in another tab/session, fetch unlocked presigned download URLs
+      if (live.status === "approved") {
+        void fetch(`/api/review/${token}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((payload: ReviewPayload | null) => {
+            if (payload?.versions) {
+              setVersions(payload.versions);
+            }
+          })
+          .catch(() => { });
+      }
+    },
+    [token]
+  );
+
+  const handleLiveComments = useCallback((liveRows: LiveCommentRow[]) => {
+    setComments(
+      liveRows.map((row) => ({
+        id: row.id,
+        versionId: row.version_id,
+        authorName: row.author_name,
+        body: row.body,
+        xPos: row.x_pos,
+        yPos: row.y_pos,
+        videoTimestamp: row.video_timestamp,
+        createdAt: row.created_at,
+      }))
+    );
+  }, []);
+
+  useLiveQuery<LiveReviewDeliverableRow>({
+    sealedQuery: (initialRealtime?.sealedDeliverable as never) ?? null,
+    initialData: initialLiveDeliverable,
+    onData: handleLiveDeliverable,
+    onRefresh: async () => {
+      const data = await refreshQueries();
+      return (data?.sealedDeliverable as never) ?? null;
+    },
+  });
+
+  useLiveQuery<LiveCommentRow>({
+    sealedQuery: (initialRealtime?.sealedComments as never) ?? null,
+    initialData: initialLiveComments,
+    onData: handleLiveComments,
+    onRefresh: async () => {
+      const data = await refreshQueries();
+      return (data?.sealedComments as never) ?? null;
+    },
+  });
 
   useEffect(() => {
     try {
@@ -82,6 +195,29 @@ export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
     setCommentError(null);
     setSubmittingComment(true);
 
+    // Optimistically show the comment immediately while persisting
+    const optimisticId = `optimistic-${crypto.randomUUID()}`;
+    const optimisticComment: CommentRecord = {
+      id: optimisticId,
+      versionId: activeVersion.id,
+      authorName,
+      body,
+      xPos: pendingCoords?.xPos ?? null,
+      yPos: pendingCoords?.yPos ?? null,
+      videoTimestamp: pendingVideoTimestamp,
+      createdAt: new Date().toISOString(),
+    };
+
+    const prevStatus = deliverable.status;
+    setComments((prev) => [...prev, optimisticComment]);
+    if (prevStatus !== "approved") {
+      setDeliverable((prev) => ({ ...prev, status: "changes_requested" }));
+    }
+    setPendingCoords(null);
+    setPendingVideoTimestamp(null);
+    setComposerOpen(false);
+    setActiveCommentId(optimisticId);
+
     try {
       const res = await fetch(`/api/review/${token}`, {
         method: "POST",
@@ -91,9 +227,9 @@ export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
           versionId: activeVersion.id,
           authorName,
           body,
-          xPos: pendingCoords?.xPos ?? null,
-          yPos: pendingCoords?.yPos ?? null,
-          videoTimestamp: pendingVideoTimestamp,
+          xPos: optimisticComment.xPos,
+          yPos: optimisticComment.yPos,
+          videoTimestamp: optimisticComment.videoTimestamp,
         }),
       });
       const data = await res.json();
@@ -101,14 +237,18 @@ export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
         throw new Error(data.error || "Failed to post feedback.");
       }
 
-      setComments((prev) => [...prev, data.comment]);
+      setComments((prev) => {
+        const withoutOptimistic = prev.filter((c) => c.id !== optimisticId);
+        const alreadyExists = withoutOptimistic.some((c) => c.id === data.comment.id);
+        return alreadyExists ? withoutOptimistic : [...withoutOptimistic, data.comment];
+      });
       setDeliverable((prev) => ({ ...prev, status: data.status }));
-      setPendingCoords(null);
-      setPendingVideoTimestamp(null);
-      setComposerOpen(false);
       setActiveCommentId(data.comment.id);
     } catch (err) {
+      setComments((prev) => prev.filter((c) => c.id !== optimisticId));
+      setDeliverable((prev) => ({ ...prev, status: prevStatus }));
       setCommentError(err instanceof Error ? err.message : "Failed to post feedback.");
+      setComposerOpen(true);
     } finally {
       setSubmittingComment(false);
     }
@@ -116,6 +256,16 @@ export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
 
   async function submitApproval(name: string) {
     setApproving(true);
+    const prevDeliverable = deliverable;
+    const optimisticAt = new Date().toISOString();
+    setDeliverable((prev) => ({
+      ...prev,
+      status: "approved",
+      approverName: name,
+      approvedAt: optimisticAt,
+    }));
+    setApproveModalOpen(false);
+
     try {
       const res = await fetch(`/api/review/${token}`, {
         method: "POST",
@@ -142,7 +292,8 @@ export function ReviewStudio({ token, initialData }: ReviewStudioProps) {
           downloadUrl: data.downloadUrls?.[v.id] ?? v.downloadUrl,
         }))
       );
-      setApproveModalOpen(false);
+    } catch {
+      setDeliverable(prevDeliverable);
     } finally {
       setApproving(false);
     }

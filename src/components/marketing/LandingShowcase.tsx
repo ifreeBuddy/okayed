@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeCheck, CheckCircle2, Download, Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -23,9 +24,7 @@ export function LandingShowcase() {
         <div className="flex items-center gap-3 shrink-0">
           {!approved ? (
             <span className="hidden sm:inline-flex items-center gap-1.5 text-text-secondary">
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                lock
-              </span>
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="font-label text-label-sm">Approve to unlock download</span>
             </span>
           ) : (
@@ -34,9 +33,7 @@ export function LandingShowcase() {
               onClick={() => setApproved(false)}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-surface border border-outline hover:bg-subtle rounded-full text-text-primary transition-colors duration-state-change"
             >
-              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                download
-              </span>
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="font-label text-label-md">Download</span>
             </button>
           )}
@@ -45,9 +42,7 @@ export function LandingShowcase() {
             onClick={() => setApproved((prev) => !prev)}
             className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-status-approved text-on-primary hover:opacity-90 rounded-full transition-opacity duration-state-change"
           >
-            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-              check_circle
-            </span>
+            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="font-label text-label-md">
               {approved ? "Approved" : "Approve Deliverable"}
             </span>
@@ -114,9 +109,7 @@ export function LandingShowcase() {
 
             {approved && (
               <div className="flex px-3 py-2 rounded-lg bg-status-approved-bg text-status-approved items-center gap-2">
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  verified
-                </span>
+                <BadgeCheck className="w-4 h-4" aria-hidden="true" />
                 <span className="font-label text-label-sm">Approved by Alex • Nov 25</span>
               </div>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, Lock } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -95,9 +96,7 @@ export function NoteModal({ deliverable, onClose, onNoteSaved }: NoteModalProps)
                   : "text-text-secondary hover:text-text-primary border border-transparent"
               }`}
             >
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                lock
-              </span>
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Private</span>
             </button>
             <button
@@ -111,9 +110,7 @@ export function NoteModal({ deliverable, onClose, onNoteSaved }: NoteModalProps)
                   : "text-text-secondary hover:text-text-primary border border-transparent"
               }`}
             >
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                visibility
-              </span>
+              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Shared</span>
             </button>
           </div>

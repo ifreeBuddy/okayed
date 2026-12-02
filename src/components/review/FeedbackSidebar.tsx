@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { formatTimeOnly, formatVideoTimestamp } from "@/lib/utils";
 import type { CommentRecord } from "@/types";
@@ -77,9 +78,7 @@ export function FeedbackSidebar({
               aria-label="Close feedback details"
               className="w-7 h-7 rounded-full bg-subtle hover:bg-outline text-text-secondary hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active shrink-0"
             >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                close
-              </span>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <p className="font-body text-body-md text-text-secondary">{activeComment.body}</p>
@@ -114,9 +113,7 @@ export function FeedbackSidebar({
               aria-label="Close new pin form"
               className="w-7 h-7 rounded-full bg-subtle hover:bg-outline text-text-secondary hover:text-text-primary inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active"
             >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                close
-              </span>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -197,9 +194,7 @@ export function FeedbackSidebar({
           aria-label="Add new feedback pin"
           className="w-8 h-8 rounded-full bg-primary text-on-primary hover:bg-primary-hover inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active shrink-0"
         >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            add
-          </span>
+          <Plus className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </div>

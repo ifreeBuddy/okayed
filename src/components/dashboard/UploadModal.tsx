@@ -1,22 +1,31 @@
 "use client";
 
+import { Eye, FileUp, Lock } from "lucide-react";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { formatFileSize } from "@/lib/utils";
-import { MAX_FILE_SIZE_BYTES } from "@/lib/validators";
+import { FREE_MAX_FILE_SIZE_BYTES } from "@/lib/validators";
 import type { DeliverableSummary, NoteVisibility } from "@/types";
 
 interface UploadModalProps {
   open: boolean;
+  isPro: boolean;
   onClose: () => void;
   onCreated: (deliverable: DeliverableSummary) => void;
+  onUpgradeRequired: (reason: string) => void;
 }
 
 const ACCEPTED_TYPES = "image/*,application/pdf,video/mp4,video/webm,video/quicktime";
 
-export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
+export function UploadModal({
+  open,
+  isPro,
+  onClose,
+  onCreated,
+  onUpgradeRequired,
+}: UploadModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
   const [lockDownload, setLockDownload] = useState(true);
@@ -30,8 +39,8 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
   function handleSelectFile(selected: File | undefined) {
     if (!selected) return;
     setError(null);
-    if (selected.size > MAX_FILE_SIZE_BYTES) {
-      setError("File exceeds the 20 MB limit.");
+    if (!isPro && selected.size > FREE_MAX_FILE_SIZE_BYTES) {
+      setError("Free plan is limited to 20 MB per file. Upgrade to Pro for unlimited file sizes.");
       return;
     }
     setFile(selected);
@@ -68,7 +77,7 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
 
     try {
       // 1. Request a short-lived presigned PUT URL from the server
-      const presignRes = await fetch("/api/storage/presign", {
+      const presignRes = await fetch("/api/storage/presign?intent=new", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -79,6 +88,14 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
       });
       const presignData = await presignRes.json();
       if (!presignRes.ok) {
+        if (
+          presignData.code === "PLAN_LIMIT_REACHED" ||
+          presignData.code === "FILE_SIZE_LIMIT_REACHED"
+        ) {
+          resetAndClose();
+          onUpgradeRequired(presignData.error);
+          return;
+        }
         throw new Error(presignData.error || "Failed to prepare upload.");
       }
 
@@ -163,12 +180,7 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
             className="hidden"
             onChange={(e) => handleSelectFile(e.target.files?.[0])}
           />
-          <span
-            className="material-symbols-outlined text-[24px] text-text-secondary"
-            aria-hidden="true"
-          >
-            upload_file
-          </span>
+          <FileUp className="w-6 h-6 text-text-secondary" aria-hidden="true" />
           {file ? (
             <div className="flex flex-col items-center gap-0.5">
               <span className="font-mono text-mono-sm text-text-primary">{file.name}</span>
@@ -182,7 +194,7 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
                 Drop image, PDF, or video here
               </span>
               <span className="font-body text-body-sm text-text-secondary">
-                Max 20 MB • Click to browse
+                {isPro ? "Unlimited file size" : "Max 20 MB"} • Click to browse
               </span>
             </div>
           )}
@@ -212,9 +224,7 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
                     : "text-text-secondary hover:text-text-primary border border-transparent"
                 }`}
               >
-                <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
-                  lock
-                </span>
+                <Lock className="w-3 h-3" aria-hidden="true" />
                 <span>Private</span>
               </button>
               <button
@@ -228,9 +238,7 @@ export function UploadModal({ open, onClose, onCreated }: UploadModalProps) {
                     : "text-text-secondary hover:text-text-primary border border-transparent"
                 }`}
               >
-                <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
-                  visibility
-                </span>
+                <Eye className="w-3 h-3" aria-hidden="true" />
                 <span>Shared</span>
               </button>
             </div>

@@ -1,4 +1,9 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 // Neon Object Storage requires path-style addressing and conditional checksums
@@ -54,4 +59,16 @@ export async function createPresignedDownloadUrl(
   });
 
   return getSignedUrl(s3Client, command, { expiresIn: 300 });
+}
+
+export async function deleteStorageObjects(keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  const command = new DeleteObjectsCommand({
+    Bucket: BUCKET,
+    Delete: {
+      Objects: keys.map((Key) => ({ Key })),
+      Quiet: true,
+    },
+  });
+  await s3Client.send(command);
 }

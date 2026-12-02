@@ -1,24 +1,29 @@
 "use client";
 
+import { FileUp } from "lucide-react";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatFileSize } from "@/lib/utils";
-import { MAX_FILE_SIZE_BYTES } from "@/lib/validators";
+import { FREE_MAX_FILE_SIZE_BYTES } from "@/lib/validators";
 import type { DeliverableSummary } from "@/types";
 
 interface NewVersionModalProps {
   deliverable: DeliverableSummary | null;
+  isPro: boolean;
   onClose: () => void;
   onVersionCreated: (deliverableId: string, newVersionNumber: number) => void;
+  onUpgradeRequired: (reason: string) => void;
 }
 
 const ACCEPTED_TYPES = "image/*,application/pdf,video/mp4,video/webm,video/quicktime";
 
 export function NewVersionModal({
   deliverable,
+  isPro,
   onClose,
   onVersionCreated,
+  onUpgradeRequired,
 }: NewVersionModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -33,8 +38,8 @@ export function NewVersionModal({
   function handleSelectFile(selected: File | undefined) {
     if (!selected) return;
     setError(null);
-    if (selected.size > MAX_FILE_SIZE_BYTES) {
-      setError("File exceeds the 20 MB limit.");
+    if (!isPro && selected.size > FREE_MAX_FILE_SIZE_BYTES) {
+      setError("Free plan is limited to 20 MB per file. Upgrade to Pro for unlimited file sizes.");
       return;
     }
     setFile(selected);
@@ -71,6 +76,11 @@ export function NewVersionModal({
       });
       const presignData = await presignRes.json();
       if (!presignRes.ok) {
+        if (presignData.code === "FILE_SIZE_LIMIT_REACHED") {
+          resetAndClose();
+          onUpgradeRequired(presignData.error);
+          return;
+        }
         throw new Error(presignData.error || "Failed to prepare upload.");
       }
 
@@ -145,12 +155,7 @@ export function NewVersionModal({
             className="hidden"
             onChange={(e) => handleSelectFile(e.target.files?.[0])}
           />
-          <span
-            className="material-symbols-outlined text-[24px] text-text-secondary"
-            aria-hidden="true"
-          >
-            upload_file
-          </span>
+          <FileUp className="w-6 h-6 text-text-secondary" aria-hidden="true" />
           {file ? (
             <div className="flex flex-col items-center gap-0.5">
               <span className="font-mono text-mono-sm text-text-primary">{file.name}</span>
@@ -164,7 +169,7 @@ export function NewVersionModal({
                 Drop v{nextVersion} file here
               </span>
               <span className="font-body text-body-sm text-text-secondary">
-                Max 20 MB • Click to browse
+                {isPro ? "Unlimited file size" : "Max 20 MB"} • Click to browse
               </span>
             </div>
           )}

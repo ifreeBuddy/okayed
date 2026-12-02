@@ -1,5 +1,14 @@
 export type DeliverableStatus = "pending" | "changes_requested" | "approved";
 export type NoteVisibility = "private" | "shared";
+export type CreatorPlan = "free" | "pro";
+
+export interface CreatorEntitlements {
+  plan: CreatorPlan;
+  isPro: boolean;
+  maxDeliverables: number | null;
+  maxFileSizeBytes: number | null;
+  deliverableCount: number;
+}
 
 export interface DeliverableSummary {
   id: string;

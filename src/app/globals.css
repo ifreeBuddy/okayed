@@ -89,18 +89,6 @@
   --transition-timing-function-state-change: ease-out;
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-}
-
 .stage-shadow {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }

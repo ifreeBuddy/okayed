@@ -1,3 +1,17 @@
+import {
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  CheckCircle2,
+  Clock,
+  Code2,
+  Download,
+  FileText,
+  Film,
+  Image as ImageIcon,
+  Lock,
+  Palette,
+} from "lucide-react";
 import Link from "next/link";
 import { ComparisonSection } from "@/components/marketing/ComparisonSection";
 import { LandingShowcase } from "@/components/marketing/LandingShowcase";
@@ -86,9 +100,7 @@ export default function LandingPage() {
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary hover:bg-primary-hover rounded-full transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active"
               >
                 <span className="font-label text-label-md">Create a Free Review Link</span>
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  arrow_forward
-                </span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -116,22 +128,12 @@ export default function LandingPage() {
                 <div className="bg-canvas border border-dashed border-outline rounded-lg p-4 flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 bg-surface border border-outline rounded-lg px-3 py-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="material-symbols-outlined text-[16px] text-text-secondary"
-                        aria-hidden="true"
-                      >
-                        image
-                      </span>
+                      <ImageIcon className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
                       <span className="font-mono text-mono-sm text-text-primary truncate">
                         hero-mockup.png
                       </span>
                     </div>
-                    <span
-                      className="material-symbols-outlined text-[16px] text-status-approved"
-                      aria-hidden="true"
-                    >
-                      check_circle
-                    </span>
+                    <CheckCircle2 className="w-4 h-4 text-status-approved shrink-0" aria-hidden="true" />
                   </div>
                   <div className="flex items-center justify-between gap-2 px-1">
                     <span className="font-label text-label-sm text-text-secondary truncate">
@@ -162,9 +164,7 @@ export default function LandingPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0">
                       <span>Copied</span>
-                      <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                        check
-                      </span>
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                   </div>
                 </div>
@@ -190,16 +190,9 @@ export default function LandingPage() {
                       />
                       <span>Pending Review</span>
                     </span>
-                    <span
-                      className="material-symbols-outlined text-[16px] text-text-secondary"
-                      aria-hidden="true"
-                    >
-                      arrow_forward
-                    </span>
+                    <ArrowRight className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-approved-bg text-status-approved font-label text-label-sm">
-                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                        verified
-                      </span>
+                      <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Approved by Alex</span>
                     </span>
                   </div>
@@ -242,12 +235,7 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-outline font-mono text-mono-sm text-text-primary">
-                    <span
-                      className="material-symbols-outlined text-[14px] text-pin-active"
-                      aria-hidden="true"
-                    >
-                      schedule
-                    </span>
+                    <Clock className="w-3.5 h-3.5 text-pin-active" aria-hidden="true" />
                     <span>01:14</span>
                   </span>
                 </div>
@@ -291,21 +279,12 @@ export default function LandingPage() {
               <article className="bg-surface border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 h-full">
                 <div className="bg-canvas border border-outline rounded-lg p-4 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-outline text-text-secondary font-label text-label-sm">
-                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                      lock
-                    </span>
+                    <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Locked</span>
                   </span>
-                  <span
-                    className="material-symbols-outlined text-[16px] text-text-secondary"
-                    aria-hidden="true"
-                  >
-                    arrow_forward
-                  </span>
+                  <ArrowRight className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-status-approved text-on-primary font-label text-label-sm">
-                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                      download
-                    </span>
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Download</span>
                   </span>
                 </div>
@@ -332,12 +311,7 @@ export default function LandingPage() {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                 <article className="bg-surface border border-outline rounded-lg p-5 flex flex-col gap-2 h-full">
-                  <span
-                    className="material-symbols-outlined text-[20px] text-text-primary"
-                    aria-hidden="true"
-                  >
-                    palette
-                  </span>
+                  <Palette className="w-5 h-5 text-text-primary" aria-hidden="true" />
                   <h3 className="font-title text-title-sm text-text-primary">
                     UI &amp; Brand Designers
                   </h3>
@@ -347,12 +321,7 @@ export default function LandingPage() {
                 </article>
 
                 <article className="bg-surface border border-outline rounded-lg p-5 flex flex-col gap-2 h-full">
-                  <span
-                    className="material-symbols-outlined text-[20px] text-text-primary"
-                    aria-hidden="true"
-                  >
-                    movie
-                  </span>
+                  <Film className="w-5 h-5 text-text-primary" aria-hidden="true" />
                   <h3 className="font-title text-title-sm text-text-primary">Video Editors</h3>
                   <p className="font-body text-body-sm text-text-secondary">
                     Rough cuts, reels, motion graphics
@@ -360,12 +329,7 @@ export default function LandingPage() {
                 </article>
 
                 <article className="bg-surface border border-outline rounded-lg p-5 flex flex-col gap-2 h-full">
-                  <span
-                    className="material-symbols-outlined text-[20px] text-text-primary"
-                    aria-hidden="true"
-                  >
-                    code
-                  </span>
+                  <Code2 className="w-5 h-5 text-text-primary" aria-hidden="true" />
                   <h3 className="font-title text-title-sm text-text-primary">Web Developers</h3>
                   <p className="font-body text-body-sm text-text-secondary text-balance">
                     Staging builds, architecture specs
@@ -373,12 +337,7 @@ export default function LandingPage() {
                 </article>
 
                 <article className="bg-surface border border-outline rounded-lg p-5 flex flex-col gap-2 h-full">
-                  <span
-                    className="material-symbols-outlined text-[20px] text-text-primary"
-                    aria-hidden="true"
-                  >
-                    description
-                  </span>
+                  <FileText className="w-5 h-5 text-text-primary" aria-hidden="true" />
                   <h3 className="font-title text-title-sm text-text-primary">
                     Writers &amp; Consultants
                   </h3>

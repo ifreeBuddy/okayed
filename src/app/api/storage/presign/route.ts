@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCreatorSession } from "@/lib/auth";
+import { checkUploadEntitlement } from "@/lib/billing";
 import { createPresignedUploadUrl } from "@/lib/s3";
 import { sanitizeFileName } from "@/lib/utils";
 import { presignRequestSchema } from "@/lib/validators";
@@ -26,6 +27,22 @@ export async function POST(request: Request) {
   }
 
   const { fileName, fileType, fileSize } = parsed.data;
+  const url = new URL(request.url);
+  const requireSlot = url.searchParams.get("intent") === "new";
+
+  const entitlement = await checkUploadEntitlement({
+    creatorId: session.user.id,
+    fileSize,
+    requireDeliverableSlot: requireSlot,
+  });
+
+  if (!entitlement.ok) {
+    return NextResponse.json(
+      { error: entitlement.error, code: entitlement.code },
+      { status: entitlement.status }
+    );
+  }
+
   const fileKey = `deliverables/${session.user.id}/${crypto.randomUUID()}-${sanitizeFileName(fileName)}`;
 
   try {
