@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Okayed
 
-## Getting Started
+Zero-login client deliverable review and sign-off for solo creators.
 
-First, run the development server:
+Upload images, PDFs, or videos, share one magic link (`/r/[token]`), collect pinned or timestamped feedback in real time, and unlock final downloads on approval.
+
+## Features
+
+- **Zero-Login Review Studio**: Clients type their display name once, drop pixel-accurate pins on images and multi-page PDFs (or timestamps on videos), and click **Approve**.
+- **Approval-Gated Downloads**: Keep files locked in private S3 storage until official sign-off.
+- **Version History on One Link**: Publish `v2`, `v3`, and beyond without changing the magic URL.
+- **Live Sync**: Sub-second comment, status, and approval updates via Neon Realtime (`@neon/realtime`).
+- **Private & Shared Notes**: Attach internal creator reminders or shared client context per deliverable.
+- **Free & Pro Plans**: Free tier supports up to 5 deliverables (20 MB max per file); Pro unlocks unlimited deliverables and file sizes via Razorpay.
+
+## Tech Stack
+
+- **Framework**: Next.js (App Router), React, TypeScript, Tailwind CSS
+- **Database & Realtime**: Neon Serverless PostgreSQL, Drizzle ORM, `@neon/realtime`
+- **Auth**: Neon Managed Better Auth (`@neon/auth`)
+- **Storage**: Neon Object Storage (`@aws-sdk/client-s3`)
+- **Payments**: Razorpay
+
+## Quick Start
+
+1. Copy `.env.example` to `.env` and fill in your Neon, Object Storage, Realtime, and Razorpay credentials.
+2. Push the database schema and start the dev server:
 
 ```bash
+npm install
+npx drizzle-kit push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
