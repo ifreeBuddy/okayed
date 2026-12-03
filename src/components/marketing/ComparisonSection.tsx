@@ -1,199 +1,121 @@
-"use client";
+interface ComparisonRow {
+  criteria: string;
+  okayed: string;
+  frameIo: string;
+  filestage: string;
+}
 
-import { Check, X } from "lucide-react";
-import { useState } from "react";
-
-type CompareMode = "both" | "before" | "after";
-
-const COMPARISON_PAIRS = [
+const ROWS: ComparisonRow[] = [
   {
-    id: "1",
-    beforeTitle: '"Please create an account to comment"',
-    beforeBody: "Clients bounce the second they hit a password or sign-up wall.",
-    afterTitle: "Open. Type name. Review.",
-    afterBody: "One magic link works instantly on any device—zero logins required.",
+    criteria: "Starting Price",
+    okayed: "Free ($0/mo)",
+    frameIo: "$15/member/mo (Pro)",
+    filestage: "€199/mo (Starter, 10 seats)",
   },
   {
-    id: "2",
-    beforeTitle: '"Wait, which chat thread was that?"',
-    beforeBody: "Edits get buried across email, WhatsApp, and DMs with zero context.",
-    afterTitle: "Every note pinned to the pixel",
-    afterBody: "Numbered pins on images and PDFs, plus exact timestamps on video.",
+    criteria: "Free Plan Limits",
+    okayed: "Unlimited deliverables",
+    frameIo: "Capped at 2 projects (2 GB)",
+    filestage: "Capped at 1 active project & 5 files/mo",
   },
   {
-    id: "3",
-    beforeTitle: '"Is v3_final_FINAL.png the latest?"',
-    beforeBody: "No proof of who approved what, or which file is safe to ship.",
-    afterTitle: "Locked until they click Approve",
-    afterBody: "Source downloads stay gated until official client sign-off is logged.",
+    criteria: "Primary Audience",
+    okayed: "Solo freelancers & creators",
+    frameIo: "Video & post-production teams",
+    filestage: "Agencies & marketing teams",
   },
-] as const;
+  {
+    criteria: "Client Friction",
+    okayed: "Type name only—no email or signup",
+    frameIo: "Requires name & email before commenting",
+    filestage: "Requires email verification",
+  },
+  {
+    criteria: "Supported Files",
+    okayed: "Images, PDFs & review videos",
+    frameIo: "Video-first (limited static markup)",
+    filestage: "Mixed media & documents",
+  },
+  {
+    criteria: "Approval-Locked Downloads",
+    okayed: "Built-in (unlocks on Approve)",
+    frameIo: "Locked behind paid Pro tier",
+    filestage: "Requires multi-step stage setup",
+  },
+  {
+    criteria: "Setup Time",
+    okayed: "30 seconds (1 magic link)",
+    frameIo: "Workspaces, folders & seat permissions",
+    filestage: "Reviewer groups & routing rules",
+  },
+];
 
 export function ComparisonSection() {
-  const [mode, setMode] = useState<CompareMode>("both");
-  const [activePair, setActivePair] = useState<string | null>(null);
-
-  const modes: { id: CompareMode; label: string }[] = [
-    { id: "both", label: "Side by Side" },
-    { id: "before", label: "Without Okayed" },
-    { id: "after", label: "With Okayed" },
-  ];
-
   return (
-    <section id="problem-section" className="py-20 px-6 border-t border-outline bg-surface">
+    <section id="comparison" className="py-20 px-6 bg-canvas scroll-mt-16">
       <div className="max-w-[1040px] mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10 flex flex-col items-center gap-3">
           <span className="font-mono text-mono-sm text-text-secondary tracking-wider">
-            THE FEEDBACK TAX
+            OKAYED VS COMPETITORS
           </span>
           <h2 className="font-headline text-headline-lg text-text-primary text-balance">
-            Your work is ready. The approval loop isn&apos;t.
+            Built for solo creators, not 20-person agencies.
           </h2>
-          <p className="font-body text-body-md text-text-secondary text-pretty max-w-xl">
-            Click any friction point below to see how one magic link eliminates the back-and-forth.
+          <p className="font-body text-body-md text-text-secondary text-pretty max-w-2xl">
+            Legacy proofing platforms charge agency retainers and cap free users at one or
+            two projects. Okayed gives independent creators unlimited sign-offs without the
+            bloat.
           </p>
-
-          <div
-            role="tablist"
-            aria-label="Comparison view mode"
-            className="mt-2 inline-flex items-center p-1 bg-subtle border border-outline rounded-full gap-1"
-          >
-            {modes.map((item) => {
-              const selected = mode === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setMode(item.id)}
-                  className={`px-4 py-1.5 rounded-full font-label text-label-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active ${
-                    selected
-                      ? "bg-surface text-text-primary border border-outline"
-                      : "text-text-secondary hover:text-text-primary border border-transparent"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-          {/* Left Card: Without Okayed */}
-          <article
-            className={`bg-canvas border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 h-full transition-opacity duration-state-change ${
-              mode === "after" ? "opacity-40" : ""
-            }`}
-          >
-            <div className="flex flex-col gap-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-status-changes" aria-hidden="true" />
-                  <h3 className="font-title text-title-md text-text-primary">Without Okayed</h3>
-                </div>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-changes-bg text-status-changes font-label text-label-sm">
-                  3 Bottlenecks
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                {COMPARISON_PAIRS.map((pair) => {
-                  const isActive = activePair === pair.id;
-                  const dimmed = activePair !== null && !isActive;
-                  return (
-                    <button
-                      key={pair.id}
-                      type="button"
-                      onClick={() => setActivePair(isActive ? null : pair.id)}
-                      className={`w-full text-left p-3.5 rounded-lg bg-surface border transition-colors duration-state-change flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active ${
-                        isActive
-                          ? "border-status-changes ring-1 ring-pin-active"
-                          : "border-outline hover:border-status-changes"
-                      } ${dimmed ? "opacity-55" : ""}`}
-                    >
-                      <span className="w-5 h-5 rounded-full bg-status-changes-bg text-status-changes inline-flex items-center justify-center shrink-0 mt-0.5">
-                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+        <div className="bg-surface border border-outline rounded-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[740px]">
+              <thead>
+                <tr className="border-b border-outline bg-canvas">
+                  <th className="py-4 px-5 font-label text-label-sm text-text-secondary w-[22%]">
+                    Comparison Criteria
+                  </th>
+                  <th className="py-4 px-5 font-title text-title-sm text-text-primary bg-status-approved-bg/50 border-x border-outline w-[28%]">
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span
+                        className="w-2 h-2 rounded-full bg-status-approved"
+                        aria-hidden="true"
+                      />
+                      <span>Okayed</span>
+                      <span className="px-2 py-0.5 rounded-full bg-status-approved text-on-primary font-label text-label-sm">
+                        Recommended
                       </span>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-title text-title-sm text-text-primary">
-                          {pair.beforeTitle}
-                        </span>
-                        <span className="font-body text-body-sm text-text-secondary">
-                          {pair.beforeBody}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-outline flex items-center justify-between gap-2">
-              <span className="font-mono text-mono-sm text-text-secondary">AVG. SIGN-OFF</span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-changes-bg text-status-changes font-mono text-mono-sm">
-                4–6 days of chasing
-              </span>
-            </div>
-          </article>
-
-          {/* Right Card: With Okayed */}
-          <article
-            className={`bg-surface border border-primary rounded-lg p-6 flex flex-col justify-between gap-5 h-full transition-opacity duration-state-change ${
-              mode === "before" ? "opacity-40" : ""
-            }`}
-          >
-            <div className="flex flex-col gap-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-status-approved" aria-hidden="true" />
-                  <h3 className="font-title text-title-md text-text-primary">With Okayed</h3>
-                </div>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-approved-bg text-status-approved font-label text-label-sm">
-                  One Link, Clear Sign-Off
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                {COMPARISON_PAIRS.map((pair) => {
-                  const isActive = activePair === pair.id;
-                  const dimmed = activePair !== null && !isActive;
-                  return (
-                    <button
-                      key={pair.id}
-                      type="button"
-                      onClick={() => setActivePair(isActive ? null : pair.id)}
-                      className={`w-full text-left p-3.5 rounded-lg bg-canvas border transition-colors duration-state-change flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin-active ${
-                        isActive
-                          ? "border-status-approved ring-1 ring-pin-active"
-                          : "border-outline hover:border-status-approved"
-                      } ${dimmed ? "opacity-55" : ""}`}
-                    >
-                      <span className="w-5 h-5 rounded-full bg-status-approved-bg text-status-approved inline-flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      </span>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-title text-title-sm text-text-primary">
-                          {pair.afterTitle}
-                        </span>
-                        <span className="font-body text-body-sm text-text-secondary">
-                          {pair.afterBody}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-outline flex items-center justify-between gap-2">
-              <span className="font-mono text-mono-sm text-text-secondary">AVG. SIGN-OFF</span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-approved-bg text-status-approved font-mono text-mono-sm">
-                Under 15 minutes
-              </span>
-            </div>
-          </article>
+                    </span>
+                  </th>
+                  <th className="py-4 px-5 font-title text-title-sm text-text-secondary w-[25%]">
+                    Frame.io
+                  </th>
+                  <th className="py-4 px-5 font-title text-title-sm text-text-secondary w-[25%]">
+                    Filestage
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline">
+                {ROWS.map((row) => (
+                  <tr key={row.criteria} className="hover:bg-canvas/60 transition-colors">
+                    <td className="py-4 px-5 font-title text-title-sm text-text-primary">
+                      {row.criteria}
+                    </td>
+                    <td className="py-4 px-5 bg-status-approved-bg/25 border-x border-outline font-body text-body-sm text-text-primary">
+                      {row.okayed}
+                    </td>
+                    <td className="py-4 px-5 font-body text-body-sm text-text-secondary">
+                      {row.frameIo}
+                    </td>
+                    <td className="py-4 px-5 font-body text-body-sm text-text-secondary">
+                      {row.filestage}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
